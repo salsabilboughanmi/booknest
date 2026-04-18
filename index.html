@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookNest — Échange de Livres Étudiants</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #faf6ef;
+      --warm-white: #fff9f2;
+      --bark: #3b2a1a;
+      --amber: #c47c2b;
+      --amber-light: #e8a84c;
+      --sage: #6b7c5e;
+      --rust: #b84a2f;
+      --shadow: rgba(59, 42, 26, 0.12);
+      --text: #2a1f14;
+      --muted: #7a6652;
+    }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: var(--cream);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ─── NOISE TEXTURE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 4rem;
+  background: rgba(250, 246, 239, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(196, 124, 43, 0.15);
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  color: var(--bark);
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--amber); font-style: italic; }
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 2.5rem;
+}
+nav ul a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  transition: color 0.2s;
+}
+nav ul a:hover { color: var(--amber); }
+
+.nav-cta {
+  background: var(--bark);
+  color: var(--cream) !important;
+  padding: 0.6rem 1.4rem;
+  border-radius: 30px;
+  transition: background 0.2s !important;
+}
+.nav-cta:hover { background: var(--amber) !important; color: white !important; }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 8rem 4rem 4rem;
+  gap: 4rem;
+  background: linear-gradient(135deg, var(--warm-white) 60%, #f0e8d8 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; right: -80px;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(196,124,43,0.12) 0%, transparent 70%);
+}
+
+.hero-text { animation: fadeUp 0.9s ease both; }
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(196,124,43,0.12);
+  color: var(--amber);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(196,124,43,0.25);
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 5vw, 4.2rem);
+  line-height: 1.1;
+  color: var(--bark);
+  margin-bottom: 1.5rem;
+}
+h1 em {
+  font-style: italic;
+  color: var(--amber);
+}
+
+.hero-sub {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 440px;
+  margin-bottom: 2.5rem;
+}
+
+.hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+.btn-primary {
+  background: var(--bark);
+  color: var(--cream);
+  padding: 0.85rem 2rem;
+  border: none;
+  border-radius: 40px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+  text-decoration: none;
+}
+.btn-primary:hover { background: var(--amber); transform: translateY(-2px); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--bark);
+  padding: 0.85rem 2rem;
+  border: 1.5px solid var(--bark);
+  border-radius: 40px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-outline:hover { background: var(--bark); color: var(--cream); }
+
+.hero-stats {
+  display: flex;
+  gap: 2.5rem;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(59,42,26,0.1);
+}
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--amber);
+}
+.stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+/* ─── BOOK STACK VISUAL ─── */
+.hero-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  animation: fadeUp 1.1s ease both;
+}
+
+.book-stack {
+  position: relative;
+  width: 280px;
+  height: 360px;
+}
+
+.book {
+  position: absolute;
+  border-radius: 4px 10px 10px 4px;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.2rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 0.75rem;
+  color: white;
+  box-shadow: 4px 6px 20px rgba(0,0,0,0.2);
+  transition: transform 0.3s ease;
+}
+.book:hover { transform: translateY(-8px) rotate(-1deg) !important; }
+
+.book-1 {
+  width: 180px; height: 240px;
+  background: linear-gradient(160deg, #b84a2f, #8b3320);
+  top: 60px; left: 20px;
+  transform: rotate(-4deg);
+  z-index: 3;
+}
+.book-2 {
+  width: 170px; height: 220px;
+  background: linear-gradient(160deg, #3b6b5e, #2a4f45);
+  top: 80px; left: 80px;
+  transform: rotate(3deg);
+  z-index: 2;
+}
+.book-3 {
+  width: 160px; height: 200px;
+  background: linear-gradient(160deg, #c47c2b, #9a5c18);
+  top: 100px; left: 140px;
+  transform: rotate(6deg);
+  z-index: 1;
+}
+
+.book-spine {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-size: 0.7rem;
+  opacity: 0.9;
+  letter-spacing: 1px;
+}
+
+.book-img {
+  position: absolute;
+  top: 10px; right: -30px;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=200&q=80') center/cover;
+  border: 4px solid white;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  z-index: 10;
+}
+
+.floating-tag {
+  position: absolute;
+  background: white;
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  box-shadow: 0 4px 20px var(--shadow);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--bark);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.tag-1 { top: 20px; left: -20px; z-index: 11; animation: float 3s ease-in-out infinite; }
+.tag-2 { bottom: 40px; right: -40px; z-index: 11; animation: float 3s ease-in-out infinite 1.5s; }
+
+/* ─── HOW IT WORKS ─── */
+.section {
+  padding: 6rem 4rem;
+}
+
+.section-label {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  color: var(--bark);
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.section-sub {
+  font-size: 1rem;
+  color: var(--muted);
+  max-width: 500px;
+  line-height: 1.7;
+}
+
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-top: 3.5rem;
+}
+
+.how-card {
+  background: white;
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  border: 1px solid rgba(59,42,26,0.07);
+  box-shadow: 0 2px 20px var(--shadow);
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.how-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--amber), var(--rust));
+}
+.how-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px var(--shadow); }
+
+.card-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: rgba(196,124,43,0.12);
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+.card-icon { font-size: 2rem; margin-bottom: 1rem; }
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  color: var(--bark);
+  margin-bottom: 0.7rem;
+}
+.card-text { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+/* ─── FEATURED BOOKS ─── */
+.books-section {
+  background: var(--bark);
+  padding: 6rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.books-section::before {
+  content: '';
+  position: absolute;
+  top: -100px; left: -100px;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: rgba(196,124,43,0.08);
+}
+
+.books-section .section-title { color: var(--cream); }
+.books-section .section-label { color: var(--amber-light); }
+.books-section .section-sub { color: rgba(250,246,239,0.6); }
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.book-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.3s;
+  cursor: pointer;
+}
+.book-card:hover { transform: translateY(-8px); }
+
+.book-cover {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+}
+
+.book-info { padding: 1.2rem; }
+.book-cat {
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--amber-light);
+  margin-bottom: 0.4rem;
+}
+.book-title-card {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  color: var(--cream);
+  margin-bottom: 0.3rem;
+}
+.book-author { font-size: 0.8rem; color: rgba(250,246,239,0.5); margin-bottom: 0.8rem; }
+.book-meta { display: flex; justify-content: space-between; align-items: center; }
+.book-price {
+  color: var(--amber-light);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.book-status {
+  font-size: 0.72rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 20px;
+}
+.status-free { background: rgba(107,124,94,0.3); color: #a8c89a; }
+.status-rent { background: rgba(196,124,43,0.2); color: var(--amber-light); }
+
+/* ─── TESTIMONIALS ─── */
+.testimonials {
+  padding: 6rem 4rem;
+  background: var(--warm-white);
+}
+
+.testi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+.testi-card {
+  background: white;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 2px 20px var(--shadow);
+  position: relative;
+}
+
+.quote-mark {
+  font-family: 'Playfair Display', serif;
+  font-size: 4rem;
+  color: var(--amber);
+  opacity: 0.2;
+  line-height: 1;
+  margin-bottom: -1rem;
+}
+
+.testi-text {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+.testi-author {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.author-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--amber);
+}
+.author-name {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--bark);
+}
+.author-uni { font-size: 0.78rem; color: var(--muted); }
+
+/* ─── CTA SECTION ─── */
+.cta-section {
+  padding: 6rem 4rem;
+  text-align: center;
+  background: linear-gradient(135deg, #f5ede0, #ece0cc);
+  position: relative;
+  overflow: hidden;
+}
+.cta-section::before {
+  content: '📚';
+  position: absolute;
+  font-size: 12rem;
+  opacity: 0.04;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.cta-section .section-title { text-align: center; }
+.cta-section .section-sub { margin: 0 auto 2.5rem; text-align: center; }
+
+.cta-section .hero-btns { justify-content: center; }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--bark);
+  color: rgba(250,246,239,0.6);
+  padding: 3rem 4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: var(--cream);
+}
+.footer-logo span { color: var(--amber); font-style: italic; }
+footer p { font-size: 0.82rem; }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* ─── MOBILE ─── */
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  nav ul { display: none; }
+  .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; }
+  .hero-visual { display: none; }
+  .how-grid, .books-grid, .testi-grid { grid-template-columns: 1fr; }
+  .section, .books-section, .testimonials, .cta-section { padding: 4rem 1.5rem; }
+  footer { padding: 2rem 1.5rem; flex-direction: column; text-align: center; }
+}
+
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+
+<nav>
+  <div class="logo">Book<span>Nest</span></div>
+  <ul>
+    <li><a href="#">Catalogue</a></li>
+    <li><a href="#">Comment ça marche</a></li>
+    <li><a href="#">Universités</a></li>
+    <li><a href="#" class="nav-cta">Rejoindre</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-badge">🎓 Plateforme Étudiante · Tunisie</div>
+    <h1>Lis plus,<br><em>dépense moins</em></h1>
+    <p class="hero-sub">
+      BookNest connecte les étudiants tunisiens pour échanger, prêter et emprunter des livres académiques entre campus. Économise jusqu'à 80% sur tes bouquins.
+    </p>
+    <div class="hero-btns">
+      <a href="#" class="btn-primary">Parcourir le catalogue</a>
+      <a href="#" class="btn-outline">Proposer un livre</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">4,200+</div>
+        <div class="stat-label">Livres disponibles</div>
+      </div>
+      <div>
+        <div class="stat-num">1,800</div>
+        <div class="stat-label">Étudiants actifs</div>
+      </div>
+      <div>
+        <div class="stat-num">12</div>
+        <div class="stat-label">Universités partenaires</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="book-stack">
+      <div class="book book-1"><span class="book-spine">Algorithmes & Structures</span></div>
+      <div class="book book-2"><span class="book-spine">Génie Logiciel</span></div>
+      <div class="book book-3"><span class="book-spine">Réseaux Informatiques</span></div>
+      <div class="book-img"></div>
+      <div class="floating-tag tag-1">📖 Gratuit à emprunter</div>
+      <div class="floating-tag tag-2">⭐ Noté 4.9 · 230 avis</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+
+<section class="section">
+  <span class="section-label">Fonctionnement</span>
+  <h2 class="section-title">Simple comme<br>tourner une page</h2>
+  <p class="section-sub">Trois étapes suffisent pour accéder à des milliers de livres académiques près de chez toi.</p>
+
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="card-num">01</div>
+      <div class="card-icon">📝</div>
+      <h3 class="card-title">Crée ton profil étudiant</h3>
+      <p class="card-text">Inscris-toi avec ton email universitaire, indique ta filière et ton campus. Accès instantané au catalogue.</p>
+    </div>
+    <div class="how-card">
+      <div class="card-num">02</div>
+      <div class="card-icon">🔍</div>
+      <h3 class="card-title">Trouve ton livre</h3>
+      <p class="card-text">Filtre par matière, niveau, université ou auteur. Vois la disponibilité en temps réel et le profil du propriétaire.</p>
+    </div>
+    <div class="how-card">
+      <div class="card-num">03</div>
+      <div class="card-icon">🤝</div>
+      <h3 class="card-title">Échange ou emprunte</h3>
+      <p class="card-text">Contacte l'étudiant, arrange le rendez-vous sur campus. Échange, prêt temporaire ou location symbolique.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED BOOKS -->
+
+<section class="books-section">
+  <span class="section-label">Catalogue vedette</span>
+  <h2 class="section-title">Livres populaires<br>cette semaine</h2>
+  <p class="section-sub">Découverts et partagés par tes camarades dans les meilleures universités tunisiennes.</p>
+
+  <div class="books-grid">
+    <div class="book-card">
+      <img class="book-cover" src="https://images.unsplash.com/photo-1532012197267-da84d127e765?w=300&q=80" alt="Livre de programmation" />
+      <div class="book-info">
+        <div class="book-cat">Informatique</div>
+        <div class="book-title-card">Introduction aux Algorithmes</div>
+        <div class="book-author">Cormen, Leiserson</div>
+        <div class="book-meta">
+          <span class="book-price">5 DT/sem</span>
+          <span class="book-status status-rent">À louer</span>
+        </div>
+      </div>
+    </div>
+    <div class="book-card">
+      <img class="book-cover" src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=300&q=80" alt="Livres académiques" />
+      <div class="book-info">
+        <div class="book-cat">Mathématiques</div>
+        <div class="book-title-card">Analyse Numérique</div>
+        <div class="book-author">Sauer, Timothy</div>
+        <div class="book-meta">
+          <span class="book-price">Gratuit</span>
+          <span class="book-status status-free">Échange</span>
+        </div>
+      </div>
+    </div>
+    <div class="book-card">
+      <img class="book-cover" src="https://images.unsplash.com/photo-1589998059171-988d887df646?w=300&q=80" alt="Livres de sciences" />
+      <div class="book-info">
+        <div class="book-cat">Réseaux</div>
+        <div class="book-title-card">Réseaux & Télécoms</div>
+        <div class="book-author">Tanenbaum, Andrew</div>
+        <div class="book-meta">
+          <span class="book-price">3 DT/sem</span>
+          <span class="book-status status-rent">À louer</span>
+        </div>
+      </div>
+    </div>
+    <div class="book-card">
+      <img class="book-cover" src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=300&q=80" alt="Bibliothèque" />
+      <div class="book-info">
+        <div class="book-cat">Base de données</div>
+        <div class="book-title-card">Systèmes de BDD</div>
+        <div class="book-author">Ramakrishnan, R.</div>
+        <div class="book-meta">
+          <span class="book-price">Gratuit</span>
+          <span class="book-status status-free">Prêt</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+
+<section class="testimonials">
+  <span class="section-label">Témoignages</span>
+  <h2 class="section-title">Ce qu'en disent<br>les étudiants</h2>
+
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="quote-mark">"</div>
+      <p class="testi-text">Grâce à BookNest, j'ai économisé plus de 200 DT ce semestre. Les livres d'algo coûtaient une fortune en librairie, ici je les emprunte gratuitement !</p>
+      <div class="testi-author">
+        <img class="author-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80" alt="Étudiant" />
+        <div>
+          <div class="author-name">Anis Boukadida</div>
+          <div class="author-uni">INSAT Tunis · 3ème année</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="quote-mark">"</div>
+      <p class="testi-text">J'avais des dizaines de livres qui prenaient la poussière. Maintenant ils servent à d'autres étudiants et ça me fait plaisir de contribuer.</p>
+      <div class="testi-author">
+        <img class="author-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80" alt="Étudiante" />
+        <div>
+          <div class="author-name">Rania Gharbi</div>
+          <div class="author-uni">FST Tunis · Master 1</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="quote-mark">"</div>
+      <p class="testi-text">L'interface est propre, la recherche est rapide. En 5 minutes j'avais trouvé le manuel de réseaux que je cherchais depuis des semaines.</p>
+      <div class="testi-author">
+        <img class="author-avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=80" alt="Étudiant" />
+        <div>
+          <div class="author-name">Yassine Tlili</div>
+          <div class="author-uni">ESPRIT · Génie Informatique</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+
+<section class="cta-section">
+  <span class="section-label">Rejoins-nous</span>
+  <h2 class="section-title">Prêt à rejoindre<br>la communauté ?</h2>
+  <p class="section-sub">Plus de 1800 étudiants partagent déjà leurs livres sur BookNest. Rejoins-les gratuitement aujourd'hui.</p>
+  <div class="hero-btns">
+    <a href="#" class="btn-primary">Créer un compte gratuit</a>
+    <a href="#" class="btn-outline">Voir le catalogue</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="footer-logo">Book<span>Nest</span></div>
+  <p>© 2026 BookNest · Plateforme d'échange de livres étudiants en Tunisie</p>
+  <p>Tunis · Sfax · Sousse · Monastir</p>
+</footer>
+
+</body>
+</html>
